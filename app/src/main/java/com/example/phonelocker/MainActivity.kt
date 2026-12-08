@@ -35,32 +35,36 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        showIntroFlicker()
+        showIntroPulse()
     }
 
-    private fun showIntroFlicker() {
+    private fun showIntroPulse() {
+        handler.removeCallbacksAndMessages(null)
         enableImmersiveAppearance()
-        val flash = View(this).apply {
-            setBackgroundColor(0xFF000000.toInt())
-        }
-        setContentView(flash)
 
-        // Brief, low-intensity grey flicker; avoids bright strobe flashes.
+        val pulse = View(this).apply {
+            setBackgroundColor(0xFF080808.toInt())
+            contentDescription = "PhoneLocker demo intro"
+        }
+        setContentView(pulse)
+
+        // Five seconds of slow, low-contrast dark pulses (not a bright strobe).
         val frames = intArrayOf(
-            0xFF000000.toInt(),
-            0xFF202020.toInt(),
-            0xFF000000.toInt(),
-            0xFF292929.toInt(),
-            0xFF000000.toInt()
+            0xFF080808.toInt(), 0xFF292929.toInt(),
+            0xFF080808.toInt(), 0xFF242424.toInt(),
+            0xFF080808.toInt(), 0xFF292929.toInt(),
+            0xFF080808.toInt(), 0xFF242424.toInt(),
+            0xFF080808.toInt(), 0xFF292929.toInt()
         )
         frames.forEachIndexed { index, color ->
-            handler.postDelayed({ flash.setBackgroundColor(color) }, index * 150L)
+            handler.postDelayed({ pulse.setBackgroundColor(color) }, index * 500L)
         }
-        handler.postDelayed({ showPasswordScreen() }, 1000L)
+        handler.postDelayed({ showPasswordScreen() }, 5000L)
     }
 
     private fun showPasswordScreen() {
         enableImmersiveAppearance()
+
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -76,7 +80,7 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, -2))
 
         passwordField = EditText(this).apply {
-            hint = "Специальный пароль"
+            hint = "Введите пароль"
             gravity = Gravity.CENTER
             setHintTextColor(0xFF888888.toInt())
             setTextColor(0xFFFFFFFF.toInt())
@@ -102,11 +106,13 @@ class MainActivity : Activity() {
 
     private fun checkPassword() {
         if (passwordField.text.toString() == demoPassword) {
+            handler.removeCallbacksAndMessages(null)
             Toast.makeText(this, "Демо разблокировано", Toast.LENGTH_SHORT).show()
             finish()
         } else {
             passwordField.text.clear()
-            Toast.makeText(this, "Неверный пароль", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "НЕВЕРНЫЙ ПАРОЛЬ", Toast.LENGTH_SHORT).show()
+            showIntroPulse()
         }
     }
 
