@@ -48,16 +48,18 @@ class MainActivity : Activity() {
         }
         setContentView(pulse)
 
-        // Five seconds of slow, low-contrast dark pulses (not a bright strobe).
+        // Five seconds of visible but low-contrast grey pulses, not a white strobe.
         val frames = intArrayOf(
-            0xFF080808.toInt(), 0xFF292929.toInt(),
-            0xFF080808.toInt(), 0xFF242424.toInt(),
-            0xFF080808.toInt(), 0xFF292929.toInt(),
-            0xFF080808.toInt(), 0xFF242424.toInt(),
-            0xFF080808.toInt(), 0xFF292929.toInt()
+            0xFF101010.toInt(), 0xFF3A3A3A.toInt(),
+            0xFF101010.toInt(), 0xFF3A3A3A.toInt(),
+            0xFF101010.toInt(), 0xFF3A3A3A.toInt(),
+            0xFF101010.toInt(), 0xFF3A3A3A.toInt(),
+            0xFF101010.toInt(), 0xFF3A3A3A.toInt(),
+            0xFF101010.toInt(), 0xFF3A3A3A.toInt(),
+            0xFF101010.toInt()
         )
         frames.forEachIndexed { index, color ->
-            handler.postDelayed({ pulse.setBackgroundColor(color) }, index * 500L)
+            handler.postDelayed({ pulse.setBackgroundColor(color) }, index * 400L)
         }
         handler.postDelayed({ showPasswordScreen() }, 5000L)
     }
